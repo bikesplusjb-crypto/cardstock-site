@@ -24,6 +24,12 @@ body{background:var(--bg);color:var(--text);font-family:var(--body);line-height:
 .brand{font-size:19px;font-weight:800;letter-spacing:-0.5px;display:flex;align-items:center;gap:9px;}
 .brand .tick{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green);}
 .brand b{color:var(--green);}
+.nav-links{display:flex;gap:20px;align-items:center;}
+.nav-links a{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--text2);text-decoration:none;letter-spacing:0.3px;transition:color .2s;}
+.nav-links a:hover{color:var(--green);}
+.nav-links a.nav-hire{color:var(--green);border:1px solid var(--green-dim);padding:6px 13px;border-radius:100px;}
+.nav-links a.nav-hire:hover{background:var(--green);color:#04140a;}
+@media(max-width:560px){.nav-links{gap:12px;}.nav-links a{font-size:11px;}.nav-links a.nav-hire{padding:5px 10px;}}
 
 .hero{padding:56px 0 30px;}
 .hero-eyebrow{font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:2px;text-transform:uppercase;color:var(--green);margin-bottom:18px;}
@@ -71,6 +77,8 @@ body{background:var(--bg);color:var(--text);font-family:var(--body);line-height:
 .leg-card .sw{background:var(--card-accent);box-shadow:0 0 8px rgba(0,200,5,.4);}
 .leg-stock .sw{background:var(--stock-accent);}
 .leg-name{font-size:14px;font-weight:700;line-height:1.2;}
+.card-thumb{width:46px;height:64px;border-radius:6px;object-fit:contain;background:#000;border:1px solid var(--line2);flex-shrink:0;margin-right:2px;}
+.card-thumb-ph{width:46px;height:64px;border-radius:6px;background:var(--surface2);border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;margin-right:2px;}
 .leg-meta{font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:0.3px;}
 .leg-chg{font-family:var(--mono);font-size:17px;font-weight:600;margin-left:2px;}
 .chg-up{color:var(--green);}.chg-down{color:var(--red);}
@@ -107,7 +115,10 @@ body{background:var(--bg);color:var(--text);font-family:var(--body);line-height:
 .foot .wrap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;}
 .foot-brand{font-size:16px;font-weight:800;}
 .foot-brand b{color:var(--green);}
-.foot-note{font-family:var(--mono);font-size:11px;color:var(--text3);letter-spacing:0.3px;max-width:52ch;line-height:1.6;}
+.foot-links{display:flex;gap:18px;margin:4px 0;}
+.foot-links a{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--text2);text-decoration:none;letter-spacing:0.3px;transition:color .2s;}
+.foot-links a:hover{color:var(--green);}
+.foot-note{font-family:var(--mono);font-size:11px;color:var(--text3);letter-spacing:0.3px;max-width:56ch;line-height:1.6;}
 </style>
 </head>
 <body>
@@ -115,6 +126,11 @@ body{background:var(--bg);color:var(--text);font-family:var(--body);line-height:
 <nav class="nav">
   <div class="nav-inner">
     <div class="brand"><span class="tick"></span>Card<b>Stock</b></div>
+    <div class="nav-links">
+      <a href="https://www.cardgauge.com" target="_blank" rel="noopener">CardGauge</a>
+      <a href="https://www.worthgauge.com" target="_blank" rel="noopener">WorthGauge</a>
+      <a href="https://www.switchbackwebco.com" target="_blank" rel="noopener" class="nav-hire">Switchback ↗</a>
+    </div>
   </div>
 </nav>
 
@@ -177,7 +193,11 @@ body{background:var(--bg);color:var(--text);font-family:var(--body);line-height:
 <footer class="foot">
   <div class="wrap">
     <div class="foot-brand">Card<b>Stock</b></div>
-    <div class="foot-note">Card data from eBay sold comps · Stock data from public market close · Both indexed to 100 · Educational, not financial advice</div>
+    <div class="foot-links">
+      <a href="https://www.cardgauge.com" target="_blank" rel="noopener">CardGauge</a>
+      <a href="https://www.worthgauge.com" target="_blank" rel="noopener">WorthGauge</a>
+    </div>
+    <div class="foot-note">Card data from eBay sold comps · Stock data from public market close · Both indexed to 100 · Educational, not financial advice<br/>Built by <a href="https://www.switchbackwebco.com" target="_blank" rel="noopener" style="color:var(--green);text-decoration:none;font-weight:600;">Switchback Web Co</a> — websites for collectors, creators &amp; small businesses.</div>
   </div>
 </footer>
 
@@ -261,25 +281,31 @@ async function render(){
   boardLoading('Pulling real prices…');
   try{
     var cardP = fetch(API+'/api/card-history?query='+encodeURIComponent(cardKey)+'&window='+win).then(function(r){return r.json();});
+    var imgP = fetch(API+'/api/card-image?query='+encodeURIComponent(cardKey)).then(function(r){return r.json();}).catch(function(){return {image:''};});
     var stockP = mode==='compare'
       ? fetch(API+'/api/stock-history?ticker='+encodeURIComponent(document.getElementById('stockPick').value)+'&window='+win).then(function(r){return r.json();})
       : Promise.resolve(null);
-    var results = await Promise.all([cardP, stockP]);
-    var card = results[0], stock = results[1];
-    drawBoard(card, stock);
+    var results = await Promise.all([cardP, stockP, imgP]);
+    var card = results[0], stock = results[1], img = results[2];
+    drawBoard(card, stock, (img && img.image) || '');
   }catch(e){
     boardMessage('Couldn\'t load data. Try again in a moment.');
   }
 }
 
-function drawBoard(card, stock){
+function drawBoard(card, stock, cardImg){
   var soloClass = mode==='solo' ? ' solo' : '';
   var cardSeries = (card && card.series) || [];
   var cardHasData = cardSeries.length > 1;
   var cardChg = lastPct(cardSeries);
 
+  // card thumbnail
+  var thumb = cardImg
+    ? '<img class="card-thumb" src="'+cardImg+'" alt="card" onerror="this.outerHTML=\'<div class=card-thumb-ph>🃏</div>\'"/>'
+    : '<div class="card-thumb-ph">🃏</div>';
+
   // build legend
-  var legend='<div class="leg leg-card"><span class="sw"></span>'
+  var legend='<div class="leg leg-card">'+thumb+'<span class="sw"></span>'
     +'<div><div class="leg-name">'+cardKey+'</div><div class="leg-meta">eBay sold comps'+(card&&card.points?' · '+card.points+' pts':'')+'</div></div>'
     +'<span class="leg-chg '+chgClass(cardChg)+'">'+(cardHasData?fmtChg(cardChg):'—')+'</span></div>';
 
