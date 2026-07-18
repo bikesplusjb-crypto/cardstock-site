@@ -24,12 +24,21 @@ body{background:var(--bg);color:var(--text);font-family:var(--body);line-height:
 .brand{font-size:19px;font-weight:800;letter-spacing:-0.5px;display:flex;align-items:center;gap:9px;}
 .brand .tick{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green);}
 .brand b{color:var(--green);}
-.nav-links{display:flex;gap:20px;align-items:center;}
-.nav-links a{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--text2);text-decoration:none;letter-spacing:0.3px;transition:color .2s;}
-.nav-links a:hover{color:var(--green);}
-.nav-links a.nav-hire{color:var(--green);border:1px solid var(--green-dim);padding:6px 13px;border-radius:100px;}
-.nav-links a.nav-hire:hover{background:var(--green);color:#04140a;}
-@media(max-width:560px){.nav-links{gap:12px;}.nav-links a{font-size:11px;}.nav-links a.nav-hire{padding:5px 10px;}}
+.nav-links{display:flex;gap:12px;align-items:stretch;}
+.nav-links a{display:flex;flex-direction:column;justify-content:center;font-family:var(--body);font-size:14px;font-weight:800;color:var(--text);text-decoration:none;letter-spacing:-0.2px;line-height:1.15;padding:8px 16px;border-radius:10px;border:1px solid var(--line2);background:var(--surface);transition:all .18s;}
+.nav-links a span{display:block;font-family:var(--mono);font-size:10px;font-weight:500;color:var(--text3);letter-spacing:0.2px;margin-top:2px;}
+.nav-links a:hover{border-color:var(--green);transform:translateY(-1px);box-shadow:0 6px 18px rgba(0,200,5,.12);}
+.nav-links a:hover span{color:var(--green);}
+.nav-links a.nav-hire{background:linear-gradient(135deg,rgba(0,200,5,0.14),rgba(0,200,5,0.03));border-color:var(--green-dim);color:var(--green);}
+.nav-links a.nav-hire span{color:var(--green);opacity:0.85;}
+.nav-links a.nav-hire:hover{background:var(--green);color:#04140a;box-shadow:0 6px 22px rgba(0,200,5,.35);}
+.nav-links a.nav-hire:hover span{color:#04140a;opacity:1;}
+@media(max-width:720px){
+  .nav-inner{flex-wrap:wrap;gap:10px;}
+  .nav-links{width:100%;gap:8px;}
+  .nav-links a{flex:1;font-size:12px;padding:7px 8px;text-align:center;align-items:center;}
+  .nav-links a span{font-size:9px;}
+}
 
 .hero{padding:56px 0 30px;}
 .hero-eyebrow{font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:2px;text-transform:uppercase;color:var(--green);margin-bottom:18px;}
@@ -127,9 +136,9 @@ body{background:var(--bg);color:var(--text);font-family:var(--body);line-height:
   <div class="nav-inner">
     <div class="brand"><span class="tick"></span>Card<b>Stock</b></div>
     <div class="nav-links">
-      <a href="https://www.cardgauge.com" target="_blank" rel="noopener">CardGauge</a>
-      <a href="https://www.worthgauge.com" target="_blank" rel="noopener">WorthGauge</a>
-      <a href="https://www.switchbackwebco.com" target="_blank" rel="noopener" class="nav-hire">Switchback ↗</a>
+      <a href="https://www.cardgauge.com" target="_blank" rel="noopener">CardGauge <span>Price any card</span></a>
+      <a href="https://www.worthgauge.com" target="_blank" rel="noopener">WorthGauge <span>Value your collection</span></a>
+      <a href="https://www.switchbackwebco.com" target="_blank" rel="noopener" class="nav-hire">Switchback <span>Get a site like this →</span></a>
     </div>
   </div>
 </nav>
@@ -161,13 +170,10 @@ body{background:var(--bg);color:var(--text);font-family:var(--body);line-height:
     <div class="vs" id="vsLabel">vs</div>
     <div class="pk stock" id="stockPk">
       <label>The <b>stock</b></label>
-      <select id="stockPick" onchange="render()">
-        <option value="SPY">S&amp;P 500 · SPY</option>
-        <option value="AAPL">Apple · AAPL</option>
-        <option value="NVDA">Nvidia · NVDA</option>
-        <option value="MSFT">Microsoft · MSFT</option>
-        <option value="TSLA">Tesla · TSLA</option>
-      </select>
+      <div class="pk-input-wrap">
+        <input id="stockInput" placeholder="Type any ticker — SPY, AAPL, NVDA…" value="SPY" autocomplete="off" oninput="onStockInput()" onkeydown="if(event.key==='Enter'){pickStockFromInput();}"/>
+        <div class="ac" id="stockAc"></div>
+      </div>
     </div>
   </div>
 
@@ -211,6 +217,14 @@ var win = '12M';
 var cardKey = '';              // exact card_key selected
 var cardList = [];             // autocomplete source
 var acHi = -1;
+var stockTicker = 'SPY';       // current stock ticker
+var stockName = 'S&P 500 · SPY';
+var POPULAR = [
+  ['SPY','S&P 500'],['QQQ','Nasdaq 100'],['AAPL','Apple'],['NVDA','Nvidia'],
+  ['MSFT','Microsoft'],['TSLA','Tesla'],['AMZN','Amazon'],['GOOGL','Alphabet'],
+  ['META','Meta'],['DIS','Disney'],['NKE','Nike'],['GME','GameStop'],
+  ['AMD','AMD'],['COIN','Coinbase'],['NFLX','Netflix']
+];
 
 // ============ CHART GEOM ============
 var W=920, base=210, top=60;
@@ -265,8 +279,35 @@ function pickCard(el){
   render();
 }
 document.addEventListener('click',function(e){
-  if(!e.target.closest('.pk-input-wrap')) document.getElementById('cardAc').classList.remove('show');
+  if(!e.target.closest('.pk-input-wrap')){
+    var ca=document.getElementById('cardAc'); if(ca) ca.classList.remove('show');
+    var sa=document.getElementById('stockAc'); if(sa) sa.classList.remove('show');
+  }
 });
+
+// ============ STOCK INPUT ============
+function onStockInput(){
+  var q=document.getElementById('stockInput').value.trim().toUpperCase();
+  var ac=document.getElementById('stockAc');
+  var matches=POPULAR.filter(function(s){return s[0].includes(q)||s[1].toUpperCase().includes(q);}).slice(0,8);
+  if(!matches.length){ ac.classList.remove('show'); return; }
+  ac.innerHTML=matches.map(function(s){return '<div class="ac-item" data-tkr="'+s[0]+'" data-nm="'+s[1]+' · '+s[0]+'" onclick="pickStock(this)">'+s[1]+' · '+s[0]+'</div>';}).join('');
+  ac.classList.add('show');
+}
+function pickStock(el){
+  stockTicker=el.getAttribute('data-tkr');
+  stockName=el.getAttribute('data-nm');
+  document.getElementById('stockInput').value=stockTicker;
+  document.getElementById('stockAc').classList.remove('show');
+  render();
+}
+function pickStockFromInput(){
+  var q=document.getElementById('stockInput').value.trim().toUpperCase();
+  if(!q) return;
+  stockTicker=q; stockName=q;
+  document.getElementById('stockAc').classList.remove('show');
+  render();
+}
 
 // ============ RENDER ============
 function boardLoading(msg){
@@ -283,7 +324,7 @@ async function render(){
     var cardP = fetch(API+'/api/card-history?query='+encodeURIComponent(cardKey)+'&window='+win).then(function(r){return r.json();});
     var imgP = fetch(API+'/api/card-image?query='+encodeURIComponent(cardKey)).then(function(r){return r.json();}).catch(function(){return {image:''};});
     var stockP = mode==='compare'
-      ? fetch(API+'/api/stock-history?ticker='+encodeURIComponent(document.getElementById('stockPick').value)+'&window='+win).then(function(r){return r.json();})
+      ? fetch(API+'/api/stock-history?ticker='+encodeURIComponent(stockTicker)+'&window='+win).then(function(r){return r.json();})
       : Promise.resolve(null);
     var results = await Promise.all([cardP, stockP, imgP]);
     var card = results[0], stock = results[1], img = results[2];
@@ -313,7 +354,7 @@ function drawBoard(card, stock, cardImg){
   if(mode==='compare' && stock && stock.success){
     stockSeries = stock.series||[];
     stockChg = lastPct(stockSeries);
-    var sName=document.getElementById('stockPick').selectedOptions[0].text;
+    var sName=stockName;
     legend+='<div class="leg leg-stock"><span class="sw"></span>'
       +'<div><div class="leg-name">'+sName+'</div><div class="leg-meta">market close</div></div>'
       +'<span class="leg-chg '+chgClass(stockChg)+'">'+fmtChg(stockChg)+'</span></div>';
@@ -350,7 +391,7 @@ function drawBoard(card, stock, cardImg){
   var extra='';
   if(mode==='compare' && cardHasData && stock && stock.success){
     var hotter = cardChg>stockChg ? 'ran hotter than' : 'was cooler than';
-    extra='<div class="verdict"><div class="verdict-k">What this shows</div><div class="verdict-h">Over '+win.replace('M',' months')+', <b>'+cardKey.split(' ').slice(-2).join(' ')+'</b> '+hotter+' <b class="s">'+document.getElementById('stockPick').selectedOptions[0].text+'</b>.</div></div>';
+    extra='<div class="verdict"><div class="verdict-k">What this shows</div><div class="verdict-h">Over '+win.replace('M',' months')+', <b>'+cardKey.split(' ').slice(-2).join(' ')+'</b> '+hotter+' <b class="s">'+stockName+'</b>.</div></div>';
   }
   if(!cardHasData){
     extra+='<div class="note"><span class="note-tag">Honest</span><span class="note-text"><b>This card\'s line is still building.</b> '+((card&&card.note)||'Prices are logged over time — check back as the history fills in.')+'</span></div>';
