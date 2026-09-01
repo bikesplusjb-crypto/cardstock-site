@@ -46,12 +46,10 @@ body{background:var(--bg);color:var(--text);font-family:var(--body);line-height:
 .hero h1 em{font-style:normal;color:var(--green);}
 .hero-sub{font-size:17px;color:var(--text2);max-width:54ch;line-height:1.6;}
 
-/* MODE TOGGLE */
 .modes{display:flex;gap:2px;margin:28px 0 20px;background:var(--surface);border:1px solid var(--line);border-radius:100px;width:fit-content;padding:3px;}
 .mode{font-size:13px;font-weight:700;padding:9px 20px;background:transparent;color:var(--text3);border:none;cursor:pointer;transition:all .15s;border-radius:100px;font-family:var(--body);}
 .mode.active{background:var(--green);color:#04140a;}
 
-/* PICKERS */
 .pickers{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:end;}
 .pickers.solo{grid-template-columns:1fr;}
 @media(max-width:720px){.pickers{grid-template-columns:1fr;}}
@@ -59,13 +57,12 @@ body{background:var(--bg);color:var(--text);font-family:var(--body);line-height:
 .pk label b{color:var(--card-accent);}
 .pk.stock label b{color:var(--stock-accent);}
 .pk-input-wrap{position:relative;}
-.pk input,.pk select{width:100%;font-family:var(--body);font-size:15px;font-weight:600;padding:13px 14px;border:1px solid var(--line2);border-radius:8px;background:var(--surface);color:var(--text);outline:none;transition:border-color .2s;}
-.pk input:focus,.pk select:focus{border-color:var(--green);}
+.pk input{width:100%;font-family:var(--body);font-size:15px;font-weight:600;padding:13px 14px;border:1px solid var(--line2);border-radius:8px;background:var(--surface);color:var(--text);outline:none;transition:border-color .2s;}
+.pk input:focus{border-color:var(--green);}
 .pk input::placeholder{color:var(--text3);font-weight:500;}
 .vs{font-size:20px;font-weight:800;color:var(--text3);padding-bottom:12px;text-align:center;}
 @media(max-width:720px){.vs{padding:0;}}
 
-/* AUTOCOMPLETE */
 .ac{position:absolute;top:calc(100% + 4px);left:0;right:0;background:var(--surface);border:1px solid var(--line2);border-radius:8px;z-index:20;max-height:240px;overflow-y:auto;display:none;box-shadow:0 12px 30px rgba(0,0,0,.5);}
 .ac.show{display:block;}
 .ac-item{padding:11px 14px;font-size:14px;font-weight:500;cursor:pointer;border-bottom:1px solid var(--line);}
@@ -77,7 +74,6 @@ body{background:var(--bg);color:var(--text);font-family:var(--body);line-height:
 .wtab{font-family:var(--mono);font-size:12px;font-weight:600;padding:7px 18px;background:transparent;color:var(--text3);border:none;cursor:pointer;transition:all .15s;border-radius:100px;}
 .wtab.active{background:var(--green);color:#04140a;}
 
-/* BOARD */
 .board{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:24px;margin-top:8px;box-shadow:0 20px 60px rgba(0,0,0,.4);position:relative;min-height:200px;}
 .board-head{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:14px;margin-bottom:18px;}
 .board-legend{display:flex;gap:28px;flex-wrap:wrap;}
@@ -107,7 +103,9 @@ body{background:var(--bg);color:var(--text);font-family:var(--body);line-height:
 .verdict-h b{color:var(--card-accent);font-weight:800;}
 .verdict-h b.s{color:var(--stock-accent);}
 .note{display:flex;gap:12px;align-items:flex-start;margin-top:16px;padding:14px 16px;background:rgba(0,200,5,0.05);border:1px solid var(--green-dim);border-radius:10px;}
+.note.warn{background:rgba(255,80,0,0.06);border-color:rgba(255,80,0,0.45);}
 .note-tag{font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--green);flex-shrink:0;padding-top:1px;}
+.note.warn .note-tag{color:var(--red);}
 .note-text{font-size:13px;color:var(--text2);line-height:1.55;}
 .note-text b{color:var(--text);}
 .loading{text-align:center;padding:40px;color:var(--text3);font-family:var(--mono);font-size:13px;}
@@ -152,18 +150,16 @@ body{background:var(--bg);color:var(--text);font-family:var(--body);line-height:
 </header>
 
 <div class="wrap">
-  <!-- MODE TOGGLE -->
   <div class="modes">
-    <button class="mode active" id="modeCompare" onclick="setMode('compare')">Compare to a stock</button>
-    <button class="mode" id="modeSolo" onclick="setMode('solo')">View a card as a stock</button>
+    <button class="mode active" id="modeCompare" type="button">Compare to a stock</button>
+    <button class="mode" id="modeSolo" type="button">View a card as a stock</button>
   </div>
 
-  <!-- PICKERS -->
   <div class="pickers" id="pickers">
     <div class="pk card">
       <label>The <b>card</b></label>
       <div class="pk-input-wrap">
-        <input id="cardInput" placeholder="Search a card — e.g. Jordan, Wembanyama…" autocomplete="off" oninput="onCardInput()" onfocus="onCardInput()"/>
+        <input id="cardInput" placeholder="Search a card — e.g. Jordan, Wembanyama…" autocomplete="off"/>
         <div class="ac" id="cardAc"></div>
       </div>
     </div>
@@ -171,19 +167,18 @@ body{background:var(--bg);color:var(--text);font-family:var(--body);line-height:
     <div class="pk stock" id="stockPk">
       <label>The <b>stock</b></label>
       <div class="pk-input-wrap">
-        <input id="stockInput" placeholder="Type any ticker — SPY, AAPL, NVDA…" value="SPY" autocomplete="off" oninput="onStockInput()" onkeydown="if(event.key==='Enter'){pickStockFromInput();}"/>
+        <input id="stockInput" placeholder="Type any ticker — SPY, AAPL, NVDA…" value="SPY" autocomplete="off"/>
         <div class="ac" id="stockAc"></div>
       </div>
     </div>
   </div>
 
-  <div class="window-tabs">
-    <button class="wtab" onclick="setWin(this,'3M')">3M</button>
-    <button class="wtab" onclick="setWin(this,'6M')">6M</button>
-    <button class="wtab active" onclick="setWin(this,'12M')">12M</button>
+  <div class="window-tabs" id="winTabs">
+    <button class="wtab" type="button" data-win="3M">3M</button>
+    <button class="wtab" type="button" data-win="6M">6M</button>
+    <button class="wtab active" type="button" data-win="12M">12M</button>
   </div>
 
-  <!-- BOARD -->
   <div class="board" id="board">
     <div class="loading"><div class="spinner"></div>Search a card to begin.</div>
   </div>
@@ -208,17 +203,30 @@ body{background:var(--bg);color:var(--text);font-family:var(--body);line-height:
 </footer>
 
 <script>
-// ============ CONFIG ============
+/* Everything is inside this IIFE on purpose. At global scope a `var` named
+   top / name / self / parent / status / location silently collides with a
+   built-in window property and never takes the value you assigned.
+   That is what killed the chart in v1: `var top = 60` left top as the
+   Window object, so every y() returned NaN and the SVG paths were dropped. */
+(function(){
+"use strict";
+
+/* ============ CONFIG ============ */
 var API = 'https://cardstock-api-1.onrender.com';
 
-// ============ STATE ============
-var mode = 'compare';          // 'compare' | 'solo'
-var win = '12M';
-var cardKey = '';              // exact card_key selected
-var cardList = [];             // autocomplete source
+/* ============ STATE ============ */
+var mode = 'compare';      /* 'compare' | 'solo' */
+var winSel = '12M';
+var cardKey = '';
+var cardList = [];
+var cardListFailed = false;
+var acItems = [];
 var acHi = -1;
-var stockTicker = 'SPY';       // current stock ticker
+var acTarget = null;       /* 'card' | 'stock' */
+var stockTicker = 'SPY';
 var stockName = 'S&P 500 · SPY';
+var reqSeq = 0;            /* guards against out-of-order responses */
+
 var POPULAR = [
   ['SPY','S&P 500'],['QQQ','Nasdaq 100'],['AAPL','Apple'],['NVDA','Nvidia'],
   ['MSFT','Microsoft'],['TSLA','Tesla'],['AMZN','Amazon'],['GOOGL','Alphabet'],
@@ -226,184 +234,426 @@ var POPULAR = [
   ['AMD','AMD'],['COIN','Coinbase'],['NFLX','Netflix']
 ];
 
-// ============ CHART GEOM ============
-var W=920, base=210, top=60;
-function y(pct){ return base - (pct/40)*(base-top); }
-function pathFrom(series){ // series = [{t,v}], v is indexed 0-based? no: v is 100-based
-  if(!series.length) return '';
-  var pts=series.map(function(p){return p.v-100;}); // convert to % change
-  var step=W/(pts.length-1||1);
-  return pts.map(function(p,i){return (i?'L':'M')+(i*step).toFixed(1)+','+y(p).toFixed(1);}).join(' ');
-}
-function lastPct(series){ return series.length? +(series[series.length-1].v-100).toFixed(1) : 0; }
-function fmtChg(v){ return (v>=0?'+':'')+Math.round(v)+'%'; }
-function chgClass(v){ return v>=0?'chg-up':'chg-down'; }
+/* ============ DOM ============ */
+var $board      = document.getElementById('board');
+var $cardInput  = document.getElementById('cardInput');
+var $cardAc     = document.getElementById('cardAc');
+var $stockInput = document.getElementById('stockInput');
+var $stockAc    = document.getElementById('stockAc');
+var $pickers    = document.getElementById('pickers');
+var $vsLabel    = document.getElementById('vsLabel');
+var $stockPk    = document.getElementById('stockPk');
 
-// ============ MODE ============
-function setMode(m){
-  mode=m;
-  document.getElementById('modeCompare').classList.toggle('active',m==='compare');
-  document.getElementById('modeSolo').classList.toggle('active',m==='solo');
-  document.getElementById('pickers').classList.toggle('solo',m==='solo');
-  document.getElementById('vsLabel').style.display = m==='solo'?'none':'';
-  document.getElementById('stockPk').style.display = m==='solo'?'none':'';
-  render();
+/* ============ HELPERS ============ */
+var ESC_MAP = {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return ESC_MAP[c]; });
 }
-function setWin(btn,w){ win=w; document.querySelectorAll('.wtab').forEach(function(b){b.classList.remove('active');}); btn.classList.add('active'); render(); }
+function fmtChg(v){ return (v >= 0 ? '+' : '') + (Math.abs(v) < 10 ? v.toFixed(1) : Math.round(v)) + '%'; }
+function chgClass(v){ return v >= 0 ? 'chg-up' : 'chg-down'; }
+function money(n){
+  var v = Number(n);
+  if (!isFinite(v)) return '—';
+  return '$' + (v >= 100 ? Math.round(v).toLocaleString() : v.toFixed(2));
+}
+function pctSeries(series){
+  return (series || [])
+    .map(function(p){ return Number(p.v) - 100; })
+    .filter(function(n){ return isFinite(n); });
+}
 
-// ============ AUTOCOMPLETE ============
-async function loadCardList(){
-  try{
-    var r=await fetch(API+'/api/card-list');
-    var d=await r.json();
-    cardList = (d.cards||[]);
-  }catch(e){ cardList=[]; }
+/* ============ CHART GEOMETRY ============
+   Auto-scaled. v1 hardcoded a +/-80% window with mismatched gridline spacing,
+   so a card up 400% simply left the canvas with no indication. */
+var VB_W = 920, VB_H = 340;
+var PLOT_L = 74, PLOT_R = 906, PLOT_T = 24, PLOT_B = 292;
+
+function niceStep(range, targetTicks){
+  var raw = range / Math.max(targetTicks, 1);
+  if (!isFinite(raw) || raw <= 0) return 10;
+  var mag = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10));
+  var norm = raw / mag;
+  var mult = norm < 1.5 ? 1 : norm < 3 ? 2 : norm < 7 ? 5 : 10;
+  return mult * mag;
 }
-function onCardInput(){
-  var q=document.getElementById('cardInput').value.trim().toLowerCase();
-  var ac=document.getElementById('cardAc');
-  if(!cardList.length){
-    ac.innerHTML='<div class="ac-empty">No cards logged yet — check back soon.</div>';
-    ac.classList.add('show'); return;
+
+function computeScale(seriesArrays){
+  var vals = [];
+  seriesArrays.forEach(function(arr){ vals = vals.concat(arr); });
+  if (!vals.length) return { min:-40, max:40, step:20 };
+
+  var lo = Math.min.apply(null, vals);
+  var hi = Math.max.apply(null, vals);
+  lo = Math.min(lo, 0);            /* always show the 100 baseline */
+  hi = Math.max(hi, 0);
+
+  var span = hi - lo;
+  if (span < 20) { var mid = (hi + lo) / 2; lo = mid - 10; hi = mid + 10; span = 20; }
+
+  var pad = span * 0.10;
+  lo -= pad; hi += pad;
+
+  var step = niceStep(hi - lo, 4);
+  lo = Math.floor(lo / step) * step;
+  hi = Math.ceil(hi / step) * step;
+  return { min: lo, max: hi, step: step };
+}
+
+function yOf(pct, scale){
+  var frac = (pct - scale.min) / (scale.max - scale.min);
+  return PLOT_B - frac * (PLOT_B - PLOT_T);
+}
+
+function pathFrom(pcts, scale){
+  if (pcts.length < 2) return '';
+  var step = (PLOT_R - PLOT_L) / (pcts.length - 1);
+  return pcts.map(function(p, i){
+    return (i ? 'L' : 'M') + (PLOT_L + i * step).toFixed(1) + ',' + yOf(p, scale).toFixed(1);
+  }).join(' ');
+}
+
+function gridSvg(scale){
+  var out = '';
+  var start = Math.ceil(scale.min / scale.step) * scale.step;
+  for (var t = start; t <= scale.max + 0.0001; t += scale.step){
+    var yy = yOf(t, scale);
+    var zero = Math.abs(t) < 0.0001;
+    out += '<line x1="' + PLOT_L + '" y1="' + yy.toFixed(1) + '" x2="' + PLOT_R + '" y2="' + yy.toFixed(1) + '" '
+         + 'stroke="' + (zero ? '#2e3733' : '#232b28') + '"' + (zero ? ' stroke-dasharray="4 4"' : '') + '/>';
+    /* font-size 20 in a 920 viewBox reads ~7px on a 380px phone.
+       v1 used 10, which was unreadable on mobile. */
+    out += '<text x="' + (PLOT_L - 10) + '" y="' + (yy + 7).toFixed(1) + '" text-anchor="end" '
+         + 'font-family="JetBrains Mono" font-size="20" fill="#5f6b66">'
+         + (zero ? '100' : (t > 0 ? '+' : '') + Math.round(t) + '%') + '</text>';
   }
-  var matches=cardList.filter(function(c){return c.toLowerCase().includes(q);}).slice(0,8);
-  if(!matches.length){ ac.innerHTML='<div class="ac-empty">No match. Try a player name.</div>'; ac.classList.add('show'); return; }
-  acHi=-1;
-  ac.innerHTML=matches.map(function(c,i){return '<div class="ac-item" data-key="'+c.replace(/"/g,'&quot;')+'" onclick="pickCard(this)">'+c+'</div>';}).join('');
-  ac.classList.add('show');
-}
-function pickCard(el){
-  cardKey=el.getAttribute('data-key');
-  document.getElementById('cardInput').value=cardKey;
-  document.getElementById('cardAc').classList.remove('show');
-  render();
-}
-document.addEventListener('click',function(e){
-  if(!e.target.closest('.pk-input-wrap')){
-    var ca=document.getElementById('cardAc'); if(ca) ca.classList.remove('show');
-    var sa=document.getElementById('stockAc'); if(sa) sa.classList.remove('show');
-  }
-});
-
-// ============ STOCK INPUT ============
-function onStockInput(){
-  var q=document.getElementById('stockInput').value.trim().toUpperCase();
-  var ac=document.getElementById('stockAc');
-  var matches=POPULAR.filter(function(s){return s[0].includes(q)||s[1].toUpperCase().includes(q);}).slice(0,8);
-  if(!matches.length){ ac.classList.remove('show'); return; }
-  ac.innerHTML=matches.map(function(s){return '<div class="ac-item" data-tkr="'+s[0]+'" data-nm="'+s[1]+' · '+s[0]+'" onclick="pickStock(this)">'+s[1]+' · '+s[0]+'</div>';}).join('');
-  ac.classList.add('show');
-}
-function pickStock(el){
-  stockTicker=el.getAttribute('data-tkr');
-  stockName=el.getAttribute('data-nm');
-  document.getElementById('stockInput').value=stockTicker;
-  document.getElementById('stockAc').classList.remove('show');
-  render();
-}
-function pickStockFromInput(){
-  var q=document.getElementById('stockInput').value.trim().toUpperCase();
-  if(!q) return;
-  stockTicker=q; stockName=q;
-  document.getElementById('stockAc').classList.remove('show');
-  render();
+  return out;
 }
 
-// ============ RENDER ============
+/* ============ BOARD STATES ============ */
 function boardLoading(msg){
-  document.getElementById('board').innerHTML='<div class="loading"><div class="spinner"></div>'+(msg||'Loading…')+'</div>';
+  $board.innerHTML = '<div class="loading"><div class="spinner"></div>' + esc(msg || 'Loading…') + '</div>';
 }
 function boardMessage(msg){
-  document.getElementById('board').innerHTML='<div class="loading">'+msg+'</div>';
+  $board.innerHTML = '<div class="loading">' + esc(msg) + '</div>';
+}
+
+/* ============ MODE / WINDOW ============ */
+function setMode(m){
+  mode = m;
+  document.getElementById('modeCompare').classList.toggle('active', m === 'compare');
+  document.getElementById('modeSolo').classList.toggle('active', m === 'solo');
+  $pickers.classList.toggle('solo', m === 'solo');
+  $vsLabel.style.display = (m === 'solo') ? 'none' : '';
+  $stockPk.style.display = (m === 'solo') ? 'none' : '';
+  render();
+}
+
+document.getElementById('modeCompare').addEventListener('click', function(){ setMode('compare'); });
+document.getElementById('modeSolo').addEventListener('click', function(){ setMode('solo'); });
+
+document.getElementById('winTabs').addEventListener('click', function(e){
+  var btn = e.target.closest('.wtab');
+  if (!btn) return;
+  winSel = btn.getAttribute('data-win');
+  Array.prototype.forEach.call(document.querySelectorAll('.wtab'), function(b){ b.classList.remove('active'); });
+  btn.classList.add('active');
+  render();
+});
+
+/* ============ AUTOCOMPLETE ============ */
+function closeAc(){
+  $cardAc.classList.remove('show');
+  $stockAc.classList.remove('show');
+  acItems = []; acHi = -1; acTarget = null;
+}
+function highlight(){
+  var box = acTarget === 'card' ? $cardAc : $stockAc;
+  Array.prototype.forEach.call(box.querySelectorAll('.ac-item'), function(el, i){
+    el.classList.toggle('hi', i === acHi);
+  });
+}
+
+async function loadCardList(){
+  try{
+    var r = await fetch(API + '/api/card-list');
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    var d = await r.json();
+    cardList = d.cards || [];
+    cardListFailed = false;
+  } catch(e){
+    cardList = [];
+    cardListFailed = true;   /* distinct from "no cards logged yet" */
+  }
+}
+
+function renderCardAc(){
+  var q = $cardInput.value.trim().toLowerCase();
+
+  if (cardListFailed){
+    $cardAc.innerHTML = '<div class="ac-empty">Can\'t reach the price server right now. Try again shortly.</div>';
+    $cardAc.classList.add('show'); acItems = []; acTarget = 'card'; return;
+  }
+  if (!cardList.length){
+    $cardAc.innerHTML = '<div class="ac-empty">No cards logged yet — check back soon.</div>';
+    $cardAc.classList.add('show'); acItems = []; acTarget = 'card'; return;
+  }
+
+  acItems = cardList.filter(function(c){ return c.toLowerCase().indexOf(q) !== -1; }).slice(0, 8);
+  acTarget = 'card'; acHi = -1;
+
+  if (!acItems.length){
+    $cardAc.innerHTML = '<div class="ac-empty">No match. Try a player name.</div>';
+    $cardAc.classList.add('show'); return;
+  }
+  $cardAc.innerHTML = acItems.map(function(c){
+    return '<div class="ac-item" data-key="' + esc(c) + '">' + esc(c) + '</div>';
+  }).join('');
+  $cardAc.classList.add('show');
+}
+
+function renderStockAc(){
+  var q = $stockInput.value.trim().toUpperCase();
+  acItems = POPULAR.filter(function(s){
+    return s[0].indexOf(q) !== -1 || s[1].toUpperCase().indexOf(q) !== -1;
+  }).slice(0, 8);
+  acTarget = 'stock'; acHi = -1;
+
+  if (!acItems.length){ $stockAc.classList.remove('show'); return; }
+  $stockAc.innerHTML = acItems.map(function(s){
+    return '<div class="ac-item" data-tkr="' + esc(s[0]) + '" data-nm="' + esc(s[1] + ' · ' + s[0]) + '">'
+         + esc(s[1] + ' · ' + s[0]) + '</div>';
+  }).join('');
+  $stockAc.classList.add('show');
+}
+
+function commitCard(key){
+  if (!key) return;
+  cardKey = key;
+  $cardInput.value = key;
+  closeAc();
+  render();
+}
+function commitStock(tkr, label){
+  var clean = String(tkr || '').trim().toUpperCase().replace(/[^A-Z0-9.\-]/g, '');
+  if (!clean){ $stockInput.value = stockTicker; closeAc(); return; }
+  stockTicker = clean;
+  stockName = label || clean;
+  $stockInput.value = clean;
+  closeAc();
+  render();
+}
+
+$cardInput.addEventListener('input', renderCardAc);
+$cardInput.addEventListener('focus', renderCardAc);
+$cardAc.addEventListener('click', function(e){
+  var item = e.target.closest('.ac-item');
+  if (item) commitCard(item.getAttribute('data-key'));
+});
+
+$stockInput.addEventListener('input', renderStockAc);
+$stockInput.addEventListener('focus', renderStockAc);
+$stockAc.addEventListener('click', function(e){
+  var item = e.target.closest('.ac-item');
+  if (item) commitStock(item.getAttribute('data-tkr'), item.getAttribute('data-nm'));
+});
+
+/* Keyboard: arrows + Enter on both inputs. v1 had Enter on the stock box only,
+   so typing a full card name and hitting Enter did nothing. */
+function acKeydown(e, target){
+  var box = target === 'card' ? $cardAc : $stockAc;
+  var open = box.classList.contains('show') && acItems.length;
+
+  if (e.key === 'ArrowDown' && open){ e.preventDefault(); acHi = (acHi + 1) % acItems.length; highlight(); return; }
+  if (e.key === 'ArrowUp'   && open){ e.preventDefault(); acHi = (acHi - 1 + acItems.length) % acItems.length; highlight(); return; }
+  if (e.key === 'Escape'){ closeAc(); return; }
+
+  if (e.key === 'Enter'){
+    e.preventDefault();
+    if (target === 'card'){
+      if (open && acHi >= 0) return commitCard(acItems[acHi]);
+      var typed = $cardInput.value.trim();
+      var exact = cardList.filter(function(c){ return c.toLowerCase() === typed.toLowerCase(); })[0];
+      if (exact) return commitCard(exact);
+      if (open) return commitCard(acItems[0]);   /* best available match */
+      return;
+    }
+    if (open && acHi >= 0) return commitStock(acItems[acHi][0], acItems[acHi][1] + ' · ' + acItems[acHi][0]);
+    return commitStock($stockInput.value, null);
+  }
+}
+$cardInput.addEventListener('keydown', function(e){ acKeydown(e, 'card'); });
+$stockInput.addEventListener('keydown', function(e){ acKeydown(e, 'stock'); });
+
+/* Blur commits the stock box. v1 let you type NVDA, click away, and keep
+   showing SPY data under an input that read NVDA. */
+$stockInput.addEventListener('blur', function(){
+  setTimeout(function(){
+    var typed = $stockInput.value.trim().toUpperCase();
+    if (!typed){ $stockInput.value = stockTicker; return; }
+    if (typed !== stockTicker) commitStock(typed, null);
+  }, 150);   /* let a dropdown click land first */
+});
+
+document.addEventListener('click', function(e){
+  if (!e.target.closest('.pk-input-wrap')) closeAc();
+});
+
+/* ============ FETCH + RENDER ============ */
+function getJSON(url){
+  return fetch(url)
+    .then(function(r){
+      if (!r.ok) return { ok:false, reason:'HTTP ' + r.status };
+      return r.json().then(function(d){ return { ok:true, data:d }; });
+    })
+    .catch(function(){ return { ok:false, reason:'network' }; });
 }
 
 async function render(){
-  if(!cardKey){ boardMessage('Search a card to begin.'); return; }
+  if (!cardKey){ boardMessage('Search a card to begin.'); return; }
+
+  var seq = ++reqSeq;
   boardLoading('Pulling real prices…');
-  try{
-    var cardP = fetch(API+'/api/card-history?query='+encodeURIComponent(cardKey)+'&window='+win).then(function(r){return r.json();});
-    var imgP = fetch(API+'/api/card-image?query='+encodeURIComponent(cardKey)).then(function(r){return r.json();}).catch(function(){return {image:''};});
-    var stockP = mode==='compare'
-      ? fetch(API+'/api/stock-history?ticker='+encodeURIComponent(stockTicker)+'&window='+win).then(function(r){return r.json();})
-      : Promise.resolve(null);
-    var results = await Promise.all([cardP, stockP, imgP]);
-    var card = results[0], stock = results[1], img = results[2];
-    drawBoard(card, stock, (img && img.image) || '');
-  }catch(e){
-    boardMessage('Couldn\'t load data. Try again in a moment.');
-  }
+
+  /* Each call has its own catch — in v1 one failed stock fetch took down a
+     card chart that had loaded fine. */
+  var jobs = [
+    getJSON(API + '/api/card-history?query=' + encodeURIComponent(cardKey) + '&window=' + encodeURIComponent(winSel)),
+    mode === 'compare'
+      ? getJSON(API + '/api/stock-history?ticker=' + encodeURIComponent(stockTicker) + '&window=' + encodeURIComponent(winSel))
+      : Promise.resolve(null),
+    getJSON(API + '/api/card-image?query=' + encodeURIComponent(cardKey))
+  ];
+
+  var res = await Promise.all(jobs);
+  if (seq !== reqSeq) return;   /* a newer request already went out */
+
+  var cardRes  = res[0];
+  var stockRes = res[1];
+  var imgUrl   = (res[2] && res[2].ok && res[2].data && res[2].data.image) || '';
+
+  drawBoard(cardRes, stockRes, imgUrl);
 }
 
-function drawBoard(card, stock, cardImg){
-  var soloClass = mode==='solo' ? ' solo' : '';
-  var cardSeries = (card && card.series) || [];
-  var cardHasData = cardSeries.length > 1;
-  var cardChg = lastPct(cardSeries);
+function drawBoard(cardRes, stockRes, cardImg){
+  var soloClass = (mode === 'solo') ? ' solo' : '';
 
-  // card thumbnail
+  var card = (cardRes && cardRes.ok) ? cardRes.data : null;
+  var cardFailed = !cardRes || !cardRes.ok || (card && card.success === false);
+  var cardPcts = card ? pctSeries(card.series) : [];
+  var cardHasData = cardPcts.length > 1;
+  var cardChg = cardHasData ? cardPcts[cardPcts.length - 1] : 0;
+  var cardLabel = (card && (card.display_name || card.name)) || cardKey;
+
+  var stock = (stockRes && stockRes.ok) ? stockRes.data : null;
+  var stockFailed = (mode === 'compare') && (!stockRes || !stockRes.ok || (stock && stock.success === false));
+  var stockPcts = (mode === 'compare' && stock) ? pctSeries(stock.series) : [];
+  var stockHasData = stockPcts.length > 1;
+  var stockChg = stockHasData ? stockPcts[stockPcts.length - 1] : 0;
+
+  /* thumbnail */
   var thumb = cardImg
-    ? '<img class="card-thumb" src="'+cardImg+'" alt="card" onerror="this.outerHTML=\'<div class=card-thumb-ph>🃏</div>\'"/>'
+    ? '<img class="card-thumb" id="cardThumb" src="' + esc(cardImg) + '" alt="' + esc(cardLabel) + '"/>'
     : '<div class="card-thumb-ph">🃏</div>';
 
-  // build legend
-  var legend='<div class="leg leg-card">'+thumb+'<span class="sw"></span>'
-    +'<div><div class="leg-name">'+cardKey+'</div><div class="leg-meta">eBay sold comps'+(card&&card.points?' · '+card.points+' pts':'')+'</div></div>'
-    +'<span class="leg-chg '+chgClass(cardChg)+'">'+(cardHasData?fmtChg(cardChg):'—')+'</span></div>';
+  /* legend */
+  var legend = '<div class="leg leg-card">' + thumb + '<span class="sw"></span>'
+    + '<div><div class="leg-name">' + esc(cardLabel) + '</div>'
+    + '<div class="leg-meta">eBay sold comps' + (card && card.points ? ' · ' + esc(card.points) + ' pts' : '') + '</div></div>'
+    + '<span class="leg-chg ' + chgClass(cardChg) + '">' + (cardHasData ? fmtChg(cardChg) : '—') + '</span></div>';
 
-  var stockSeries=[], stockChg=0;
-  if(mode==='compare' && stock && stock.success){
-    stockSeries = stock.series||[];
-    stockChg = lastPct(stockSeries);
-    var sName=stockName;
-    legend+='<div class="leg leg-stock"><span class="sw"></span>'
-      +'<div><div class="leg-name">'+sName+'</div><div class="leg-meta">market close</div></div>'
-      +'<span class="leg-chg '+chgClass(stockChg)+'">'+fmtChg(stockChg)+'</span></div>';
+  if (mode === 'compare'){
+    legend += '<div class="leg leg-stock"><span class="sw"></span>'
+      + '<div><div class="leg-name">' + esc(stockName) + '</div>'
+      + '<div class="leg-meta">' + (stockHasData ? 'market close' : 'unavailable') + '</div></div>'
+      + '<span class="leg-chg ' + (stockHasData ? chgClass(stockChg) : '') + '">'
+      + (stockHasData ? fmtChg(stockChg) : '—') + '</span></div>';
   }
 
-  // chart svg
-  var svg='<svg viewBox="0 0 920 320" role="img" aria-label="Indexed price chart">'
-    +'<defs><linearGradient id="cardGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#00c805" stop-opacity="0.16"/><stop offset="100%" stop-color="#00c805" stop-opacity="0"/></linearGradient></defs>'
-    +'<line x1="0" y1="60" x2="920" y2="60" stroke="#232b28"/><line x1="0" y1="130" x2="920" y2="130" stroke="#232b28"/>'
-    +'<line x1="0" y1="210" x2="920" y2="210" stroke="#2e3733" stroke-dasharray="4 4"/><line x1="0" y1="280" x2="920" y2="280" stroke="#232b28"/>'
-    +'<text x="6" y="54" font-family="JetBrains Mono" font-size="10" fill="#5f6b66">+80%</text>'
-    +'<text x="6" y="124" font-family="JetBrains Mono" font-size="10" fill="#5f6b66">+40%</text>'
-    +'<text x="6" y="204" font-family="JetBrains Mono" font-size="10" fill="#5f6b66">100</text>'
-    +'<text x="6" y="274" font-family="JetBrains Mono" font-size="10" fill="#5f6b66">-40%</text>';
-  if(cardHasData){
-    svg+='<path d="'+pathFrom(cardSeries)+' L920,320 L0,320 Z" fill="url(#cardGrad)"/>';
-  }
-  if(stockSeries.length>1) svg+='<path d="'+pathFrom(stockSeries)+'" fill="none" stroke="#5ac8fa" stroke-width="2.5"/>';
-  if(cardHasData) svg+='<path d="'+pathFrom(cardSeries)+'" fill="none" stroke="#00c805" stroke-width="2.5"/>';
-  svg+='</svg>';
+  /* chart — scale from whatever actually has data */
+  var scale = computeScale([cardHasData ? cardPcts : [], stockHasData ? stockPcts : []]);
+  var svg = '<svg viewBox="0 0 ' + VB_W + ' ' + VB_H + '" role="img" aria-label="Indexed price chart">'
+    + '<defs><linearGradient id="cardGrad" x1="0" y1="0" x2="0" y2="1">'
+    + '<stop offset="0%" stop-color="#00c805" stop-opacity="0.16"/>'
+    + '<stop offset="100%" stop-color="#00c805" stop-opacity="0"/></linearGradient></defs>'
+    + gridSvg(scale);
 
-  // readouts
-  var readout='<div class="readout'+soloClass+'">';
-  readout+='<div class="ro ro-card"><div class="ro-k">Card · start → now</div><div class="ro-v">'
-    +(cardHasData? ('$'+Math.round(card.start)+' → $'+Math.round(card.end)) : 'Logging…')
-    +'</div><div class="ro-sub">'+(card&&card.points?card.points+' data points'+(card.soldCount?' · '+card.soldCount+' comps':''):'history builds daily')+'</div></div>';
-  if(mode==='compare' && stock && stock.success){
-    readout+='<div class="ro ro-stock"><div class="ro-k">Stock · start → now</div><div class="ro-v">$'
-      +Math.round(stock.start)+' → $'+Math.round(stock.end)+'</div><div class="ro-sub">daily close, indexed</div></div>';
+  if (cardHasData){
+    var cardPath = pathFrom(cardPcts, scale);
+    svg += '<path d="' + cardPath + ' L' + PLOT_R + ',' + PLOT_B + ' L' + PLOT_L + ',' + PLOT_B + ' Z" fill="url(#cardGrad)"/>';
   }
-  readout+='</div>';
+  if (stockHasData){
+    svg += '<path d="' + pathFrom(stockPcts, scale) + '" fill="none" stroke="#5ac8fa" stroke-width="2.5" stroke-linejoin="round"/>';
+  }
+  if (cardHasData){
+    svg += '<path d="' + pathFrom(cardPcts, scale) + '" fill="none" stroke="#00c805" stroke-width="2.5" stroke-linejoin="round"/>';
+  }
+  svg += '</svg>';
 
-  // verdict / note
-  var extra='';
-  if(mode==='compare' && cardHasData && stock && stock.success){
-    var hotter = cardChg>stockChg ? 'ran hotter than' : 'was cooler than';
-    extra='<div class="verdict"><div class="verdict-k">What this shows</div><div class="verdict-h">Over '+win.replace('M',' months')+', <b>'+cardKey.split(' ').slice(-2).join(' ')+'</b> '+hotter+' <b class="s">'+stockName+'</b>.</div></div>';
+  /* readouts */
+  var readout = '<div class="readout' + soloClass + '">';
+  readout += '<div class="ro ro-card"><div class="ro-k">Card · start → now</div><div class="ro-v">'
+    + (cardHasData ? (money(card.start) + ' → ' + money(card.end)) : (cardFailed ? 'Unavailable' : 'Logging…'))
+    + '</div><div class="ro-sub">'
+    + (card && card.points
+        ? esc(card.points) + ' data points' + (card.soldCount ? ' · ' + esc(card.soldCount) + ' comps' : '')
+        : (cardFailed ? 'could not load' : 'history builds daily'))
+    + '</div></div>';
+
+  if (mode === 'compare'){
+    readout += '<div class="ro ro-stock"><div class="ro-k">Stock · start → now</div><div class="ro-v">'
+      + (stockHasData ? (money(stock.start) + ' → ' + money(stock.end)) : 'Unavailable')
+      + '</div><div class="ro-sub">' + (stockHasData ? 'daily close, indexed' : 'no data for ' + esc(stockTicker)) + '</div></div>';
   }
-  if(!cardHasData){
-    extra+='<div class="note"><span class="note-tag">Honest</span><span class="note-text"><b>This card\'s line is still building.</b> '+((card&&card.note)||'Prices are logged over time — check back as the history fills in.')+'</span></div>';
+  readout += '</div>';
+
+  /* verdict + notes */
+  var extra = '';
+  if (mode === 'compare' && cardHasData && stockHasData){
+    var hotter = cardChg > stockChg ? 'ran hotter than' : 'was cooler than';
+    extra += '<div class="verdict"><div class="verdict-k">What this shows</div><div class="verdict-h">Over '
+      + esc(winSel.replace('M', ' months')) + ', <b>' + esc(cardLabel) + '</b> ' + hotter
+      + ' <b class="s">' + esc(stockName) + '</b>.</div></div>';
   }
 
-  document.getElementById('board').innerHTML='<div class="board-head"><div class="board-legend">'+legend+'</div></div><div class="chartbox">'+svg+'</div>'+readout+extra;
+  /* v1 showed the friendly "still building" note for genuine API failures too,
+     which read as reassurance when something was actually broken. */
+  if (cardFailed){
+    extra += '<div class="note warn"><span class="note-tag">Error</span><span class="note-text">'
+      + '<b>Couldn\'t load this card\'s price history.</b> The server didn\'t respond. '
+      + 'This isn\'t a gap in the data — try again in a moment.</span></div>';
+  } else if (!cardHasData){
+    extra += '<div class="note"><span class="note-tag">Honest</span><span class="note-text">'
+      + '<b>This card\'s line is still building.</b> '
+      + esc((card && card.note) || 'Prices are logged over time — check back as the history fills in.')
+      + '</span></div>';
+  }
+  if (stockFailed){
+    extra += '<div class="note warn"><span class="note-tag">Error</span><span class="note-text">'
+      + '<b>No market data for ' + esc(stockTicker) + '.</b> Check the ticker, or pick one from the list.'
+      + '</span></div>';
+  }
+
+  $board.innerHTML = '<div class="board-head"><div class="board-legend">' + legend + '</div></div>'
+    + '<div class="chartbox">' + svg + '</div>' + readout + extra;
+
+  /* image fallback bound properly instead of an inline onerror string */
+  var thumbEl = document.getElementById('cardThumb');
+  if (thumbEl){
+    thumbEl.addEventListener('error', function(){
+      var ph = document.createElement('div');
+      ph.className = 'card-thumb-ph';
+      ph.textContent = '🃏';
+      if (thumbEl.parentNode) thumbEl.parentNode.replaceChild(ph, thumbEl);
+    });
+  }
 }
 
-// ============ INIT ============
+/* ============ INIT ============ */
 (async function(){
   await loadCardList();
   setMode('compare');
+})();
+
 })();
 </script>
 </body>
